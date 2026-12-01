@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/* Palette et typo tirées des toiles de Friedrich (Le Voyageur, L'Abbaye dans une forêt de chênes) */
+@theme {
+    --font-display: "Cormorant SC", "Cormorant Garamond", Georgia, serif;
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+
+    --color-sky: #cbd3e6;
+    --color-mist: #e4e8f1;
+    --color-ink: #1d171b;
+    --color-night: #1d171b;
+    --color-cream: #ede6d6;
+    --color-gold: #b89b5e;
+    --color-ochre: #c8bd93;
+}
+
+html {
+    scroll-behavior: smooth;
+    background: var(--color-night);
+}
+
+body {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.6;
+}
+
+::selection {
+    background: var(--color-gold);
+    color: var(--color-night);
+}
+
+/* Petit libellé de chapitre : « I. — À propos » */
+.chapter {
+    font-family: var(--font-display);
+    letter-spacing: 0.25em;
+    font-size: 0.85rem;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.9rem;
+}
+.chapter::after {
+    content: "";
+    width: 3rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+}
+
+/* Lien souligné discret, révélé au survol */
+.link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.4s ease;
+}
+.link:hover {
+    background-size: 100% 1px;
+}
+
+/* =========================================================
+   Salle de musée (pages projets) — mur, cadres dorés, lampes, cartels
+   ========================================================= */
+.museum-wall {
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgb(255 236 200 / 0.07), transparent 70%),
+        #1f2a26;
+    color: #ddd3bd;
+}
+
+/* Une œuvre accrochée : halo de la lampe + lampe + cadre */
+.artwork {
+    position: relative;
+    isolation: isolate;
+}
+.artwork::before {
+    content: "";
+    position: absolute;
+    inset: -6rem -25% -2rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 55% at 50% 25%, rgb(255 228 180 / 0.12), transparent 70%);
+}
+.picture-lamp {
+    position: relative;
+    display: block;
+    width: 40%;
+    height: 0.5rem;
+    margin: 0 auto 1.4rem;
+    border-radius: 0.4rem;
+    background: linear-gradient(#c9a560, #6f5524);
+    box-shadow: 0 0.25rem 0.6rem rgb(0 0 0 / 0.5);
+}
+.picture-lamp::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 0.3rem;
+    height: 1rem;
+    transform: translateX(-50%);
+    background: #5e471c;
+}
+
+.gold-frame {
+    display: block;
+    padding: clamp(0.6rem, 1.1vw, 1rem);
+    background:
+        linear-gradient(135deg, rgb(255 255 255 / 0.2), transparent 40%, rgb(0 0 0 / 0.25)),
+        linear-gradient(90deg, #6c4f1d, #d4af63 18%, #8b6a2b 38%, #e3c47a 55%, #7a5a22 78%, #c9a35a);
+    box-shadow:
+        0 1.4rem 3rem rgb(0 0 0 / 0.55),
+        inset 0 0 0 2px rgb(60 40 10 / 0.6),
+        inset 0 0 0 6px rgb(255 230 170 / 0.25);
+}
+.gold-frame img {
+    display: block;
+    width: 100%;
+    box-shadow: 0 0 0 3px #2a1e0c;
+}
+
+/* Cartel crème, comme sous les toiles */
+.cartel-label {
+    background: #ece6d8;
+    color: #2a2420;
+    box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.35);
+}
+.cartel-label .num {
+    font-family: var(--font-display);
+    letter-spacing: 0.2em;
+    color: #8a6a2c;
+}
+
+/* Sol en lames de bois sombre (bas de page) */
+.museum-floor {
+    border-top: 2.2rem solid #121815;
+    background:
+        linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 35%),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 2px, transparent 0 11rem),
+        linear-gradient(#3a281c, #24180f);
+}

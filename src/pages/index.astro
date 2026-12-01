@@ -1,0 +1,649 @@
+---
+// Accueil : un mur de musée. Chaque cran de scroll fait zoomer dans une toile
+// (une section du portfolio), puis dézoomer sur le mur et rezoomer dans la suivante.
+//
+// Le mur est dessiné en « unités de mur » : toutes les tailles valent calc(var(--u) * N).
+// La caméra ne fait que changer --u (l'échelle) et translater le mur, ce qui garde
+// les toiles nettes à tous les niveaux de zoom.
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import projects from '../database/projects.json';
+import { tableaux, titreMur, introMur, SOL } from '../data/musee';
+
+const u = (n: number) => `calc(var(--u) * ${n})`;
+const CADRE = 18; // épaisseur du cadre doré
+
+// Étapes : 0 = mur, 1..5 = toiles, 6 = mur (fin de visite)
+const etapes = ['accueil', 'a-propos', 'projets', 'competences', 'parcours', 'contact', 'fin'];
+
+const skills = [
+	{ title: 'Design', items: ['Direction artistique', 'UI / UX', 'Identité visuelle'] },
+	{ title: 'Développement', items: ['HTML · CSS · JS', 'Astro · React', 'PHP · MySQL'] },
+	{ title: 'Image', items: ['Motion design', 'Photographie', 'Illustration'] },
+];
+
+const parcours = [
+	{ date: '2024 – 2027', titre: 'BUT Métiers du Multimédia et de l’Internet', lieu: 'IUT — Ville' },
+	{ date: '2026', titre: 'Stage — intitulé du poste', lieu: 'Entreprise — Ville' },
+	{ date: '2024', titre: 'Baccalauréat — spécialités', lieu: 'Lycée — Ville' },
+];
+---
+
+<html lang="fr" class="snap-y snap-mandatory">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Portfolio — Étudiant en BUT MMI. Une visite en cinq toiles de Caspar David Friedrich." />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
+		{tableaux.map((t) => <link rel="preload" as="image" href={t.src} />)}
+		<title>Portfolio — Prénom Nom</title>
+	</head>
+
+	<body class="bg-[#1b2421] text-cream antialiased">
+		<Nav
+			links={[
+				{ href: '#accueil', label: 'Accueil' },
+				{ href: '#projets', label: 'Projets' },
+				{ href: '#contact', label: 'Contact' },
+			]}
+		/>
+
+		<!-- ============ La salle (fixe, pilotée par le scroll) ============ -->
+		<div class="stage fixed inset-0 overflow-clip" aria-hidden="false">
+			<div class="world" style="--u: 0.5px">
+				<!-- Sol et plinthe -->
+				<div class="floor" style={{ left: u(-6000), top: u(SOL), width: u(15000), height: u(4000) }}></div>
+				<div class="skirting" style={{ left: u(-6000), top: u(SOL - 34), width: u(15000), height: u(34) }}></div>
+
+				<!-- Titre de l'exposition, peint sur le mur -->
+				<div class="wall-title" style={{ left: u(titreMur.x - 1000), top: u(titreMur.y - 90), width: u(2000) }}>
+					<p class="font-display" style={{ fontSize: u(26), letterSpacing: '0.4em', opacity: 0.6 }}>Exposition permanente</p>
+					<h1 class="font-display" style={{ fontSize: u(132), lineHeight: 1, marginTop: u(14), letterSpacing: '0.08em' }}>Portfolio</h1>
+					<p class="italic" style={{ fontSize: u(34), marginTop: u(16), opacity: 0.75 }}>Prénom Nom — étudiant en BUT MMI</p>
+				</div>
+
+				<!-- Texte d'introduction, comme un panneau de salle -->
+				<div class="wall-text" style={{ left: u(introMur.x), top: u(introMur.y), width: u(introMur.w) }}>
+					<p class="font-display" style={{ fontSize: u(18), letterSpacing: '0.3em', opacity: 0.6 }}>Salle Friedrich</p>
+					<p style={{ fontSize: u(28), lineHeight: 1.45, marginTop: u(16) }}>
+						Cinq toiles de Caspar David Friedrich, cinq chapitres d’un parcours entre design et développement web.
+					</p>
+					<p class="italic" style={{ fontSize: u(22), lineHeight: 1.45, marginTop: u(16), opacity: 0.7 }}>
+						Faites défiler pour entrer dans la première toile.
+					</p>
+				</div>
+
+				<!-- Les toiles -->
+				{tableaux.map((t) => (
+					<>
+						<div class="spot" style={{ left: u(t.x - t.w * 0.45), top: u(t.y - 220), width: u(t.w * 1.9), height: u(t.h + 420) }}></div>
+						<div class="lamp" style={{ left: u(t.x + t.w * 0.3), top: u(t.y - CADRE - 46), width: u(t.w * 0.4), height: u(12) }}>
+							<span style={{ height: u(30), width: u(6) }}></span>
+						</div>
+						<a
+							href={`#${etapes[tableaux.indexOf(t) + 1]}`}
+							class="frame"
+							data-painting={t.id}
+							aria-label={`${t.n}. ${t.section} — ${t.titre}`}
+							style={{
+								left: u(t.x - CADRE),
+								top: u(t.y - CADRE),
+								width: u(t.w + CADRE * 2),
+								height: u(t.h + CADRE * 2),
+								padding: u(CADRE),
+							}}
+						>
+							<img src={t.src} alt={`Caspar David Friedrich, ${t.titre}, ${t.date}`} draggable="false" />
+						</a>
+						<div class="cartel" style={{ left: u(t.x + t.w + CADRE + 22), top: u(t.y + t.h - 64), width: u(118), padding: u(9) }}>
+							<p class="font-display" style={{ fontSize: u(9), letterSpacing: '0.2em', color: '#8a6a2c' }}>{t.n}. {t.section}</p>
+							<p class="italic" style={{ fontSize: u(9.5), lineHeight: 1.25, marginTop: u(3) }}>{t.titre}</p>
+							<p style={{ fontSize: u(8), marginTop: u(2), opacity: 0.6 }}>C. D. Friedrich, {t.date}</p>
+						</div>
+					</>
+				))}
+			</div>
+
+			<div class="vignette pointer-events-none absolute inset-0"></div>
+			<div class="veil pointer-events-none absolute inset-0 bg-night opacity-0"></div>
+
+			<!-- ============ Panneaux d'infos (un par toile) ============ -->
+
+			<!-- I. À propos -->
+			<section class="panel" data-step="1" data-side="left">
+				<p class="chapter text-gold">I. — À propos</p>
+				<h2 class="mt-4 font-display text-3xl leading-[1.05] sm:text-5xl">Contempler<br />avant de créer</h2>
+				<p class="mt-4 leading-relaxed text-cream/85">
+					Étudiant en BUT Métiers du Multimédia et de l’Internet, je conçois des interfaces et des images
+					qui prennent le temps de regarder. Entre design et code, je cherche ce point d’équilibre où la
+					technique s’efface derrière ce que l’on ressent.
+				</p>
+			</section>
+
+			<!-- II. Projets -->
+			<section class="panel" data-step="2" data-side="right">
+				<p class="chapter text-gold">II. — Projets</p>
+				<h2 class="mt-4 font-display text-3xl leading-tight sm:text-5xl">Œuvres choisies</h2>
+				<ul class="mt-5 space-y-4">
+					{projects.map((p, i) => (
+						<li>
+							<a href={`/projets/${p.slug}`} class="group flex items-baseline gap-4 border-t border-cream/15 pt-3 transition-colors hover:border-gold">
+								<span class="font-display text-sm tracking-[0.2em] text-gold">N° {String(i + 1).padStart(2, '0')}</span>
+								<span>
+									<span class="block font-display text-2xl transition-colors group-hover:text-gold">{p.name}</span>
+									<span class="block text-cream/60 italic">{p.description}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				<a href="/projets" class="link mt-6 inline-block font-display text-sm tracking-[0.2em] text-cream/80 hover:text-cream">Voir toute la galerie →</a>
+			</section>
+
+			<!-- III. Compétences -->
+			<section class="panel" data-step="3" data-side="right">
+				<p class="chapter text-gold">III. — Compétences</p>
+				<h2 class="mt-4 font-display text-3xl leading-tight sm:text-5xl">Ce que je sais faire</h2>
+				<dl class="mt-5 space-y-4">
+					{skills.map((s) => (
+						<div class="border-t border-cream/15 pt-3">
+							<dt class="font-display text-lg tracking-[0.12em] text-gold">{s.title}</dt>
+							<dd class="mt-1 text-cream/75 italic">{s.items.join(' · ')}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+
+			<!-- IV. Parcours -->
+			<section class="panel" data-step="4" data-side="left">
+				<p class="chapter text-gold">IV. — Parcours</p>
+				<h2 class="mt-4 font-display text-3xl leading-tight sm:text-5xl">Le chemin jusqu’ici</h2>
+				<ol class="mt-5 space-y-4">
+					{parcours.map((p) => (
+						<li class="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-cream/15 pt-3">
+							<span class="font-display text-sm tracking-[0.15em] text-gold">{p.date}</span>
+							<span>
+								<span class="block font-display text-xl">{p.titre}</span>
+								<span class="block text-cream/60 italic">{p.lieu}</span>
+							</span>
+						</li>
+					))}
+				</ol>
+			</section>
+
+			<!-- V. Contact -->
+			<section class="panel" data-step="5" data-side="left">
+				<p class="chapter text-gold">V. — Contact</p>
+				<h2 class="mt-4 font-display text-3xl leading-tight sm:text-5xl">Une fenêtre ouverte</h2>
+				<p class="mt-4 text-cream/80 italic">
+					Un projet, un stage, une alternance ou simplement une question : écrivez-moi.
+				</p>
+				<a
+					href="mailto:prenom.nom@exemple.fr"
+					class="mt-6 inline-block rounded-full border border-gold/70 px-7 py-2.5 font-display tracking-[0.2em] transition-colors hover:bg-gold hover:text-night"
+				>
+					prenom.nom@exemple.fr
+				</a>
+				<ul class="mt-6 flex gap-7 font-display text-sm tracking-[0.2em] text-cream/70">
+					<li><a class="link hover:text-cream" href="#">LinkedIn</a></li>
+					<li><a class="link hover:text-cream" href="#">GitHub</a></li>
+					<li><a class="link hover:text-cream" href="#">Behance</a></li>
+				</ul>
+			</section>
+
+			<!-- Mur : invitation à entrer / fin de visite -->
+			<p class="hint pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-center font-display text-xs tracking-[0.3em] text-cream/70" data-step="0">
+				Faites défiler pour entrer
+				<span class="mx-auto mt-3 block h-10 w-px animate-pulse bg-cream/50"></span>
+			</p>
+			<div class="hint absolute inset-x-0 bottom-8 px-6 text-center" data-step="6">
+				<p class="font-display text-3xl sm:text-4xl">Merci de votre visite</p>
+				<a href="#accueil" class="link mt-3 inline-block font-display text-sm tracking-[0.2em] text-cream/75 hover:text-cream">↑ Revenir à l’entrée</a>
+				<p class="mt-4 text-xs text-cream/45 italic">
+					Œuvres de Caspar David Friedrich (domaine public), via Wikimedia Commons · © {new Date().getFullYear()} Prénom Nom
+				</p>
+			</div>
+
+			<!-- Interrupteur du zoom (suit le réglage système par défaut) -->
+			<button
+				type="button"
+				class="motion-toggle absolute bottom-5 left-5 z-10 flex items-center gap-2 rounded-full border border-cream/20 bg-night/70 px-4 py-2 font-display text-xs tracking-[0.18em] text-cream/75 backdrop-blur transition-colors hover:border-gold hover:text-cream"
+				aria-pressed="true"
+				title="Activer ou réduire l’animation de zoom"
+			>
+				<span class="dot"></span>
+				Zoom : <span class="state">activé</span>
+			</button>
+
+			<!-- Repères de la visite -->
+			<ol class="chapters absolute top-1/2 right-5 hidden -translate-y-1/2 flex-col gap-4 font-display text-xs tracking-[0.2em] md:flex">
+				{tableaux.map((t, i) => (
+					<li>
+						<a href={`#${etapes[i + 1]}`} class="chapter-dot flex items-center justify-end gap-3" data-index={i + 1}>
+							<span class="label">{t.section}</span>
+							<span class="w-7 text-right">{t.n}</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</div>
+
+		<!-- ============ La piste de scroll : un cran = une étape ============ -->
+		<!-- pointer-events-none : la piste sert seulement à scroller, elle ne doit pas capter les clics -->
+		<div class="track pointer-events-none relative" style={`height: ${etapes.length * 100}svh`}>
+			{etapes.map((id, i) => (
+				<div id={id} class="step absolute inset-x-0 h-svh snap-start snap-always" style={`top: ${i * 100}svh`}></div>
+			))}
+		</div>
+
+		<style>
+			html {
+				scroll-behavior: smooth;
+			}
+			.stage {
+				background:
+					radial-gradient(ellipse 80% 60% at 50% 40%, rgb(255 236 200 / 0.05), transparent 70%),
+					#1f2a26;
+			}
+			.world {
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 0;
+				height: 0;
+				transform-origin: 0 0;
+				color: #ddd3bd;
+			}
+			.world > * {
+				position: absolute;
+			}
+
+			/* Sol en lames de bois sombre */
+			.floor {
+				background:
+					linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 18%),
+					repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 calc(var(--u) * 2), transparent 0 calc(var(--u) * 180)),
+					linear-gradient(#3a281c, #24180f);
+			}
+			.skirting {
+				background: linear-gradient(#161d1a, #0f1412);
+				box-shadow: 0 calc(var(--u) * -1) 0 rgb(255 255 255 / 0.05);
+			}
+
+			.wall-title {
+				text-align: center;
+				color: #ddd3bd;
+			}
+
+			/* Halo des lampes de tableau */
+			.spot {
+				pointer-events: none;
+				background: radial-gradient(ellipse 50% 55% at 50% 30%, rgb(255 228 180 / 0.13), transparent 70%);
+			}
+			.lamp {
+				border-radius: calc(var(--u) * 6);
+				background: linear-gradient(#c9a560, #6f5524);
+				box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 10) rgb(0 0 0 / 0.5);
+			}
+			.lamp span {
+				position: absolute;
+				left: 50%;
+				top: calc(var(--u) * 10);
+				transform: translateX(-50%);
+				background: #5e471c;
+			}
+
+			/* Cadre doré */
+			.frame {
+				display: block;
+				background:
+					linear-gradient(135deg, rgb(255 255 255 / 0.2), transparent 40%, rgb(0 0 0 / 0.25)),
+					linear-gradient(90deg, #6c4f1d, #d4af63 18%, #8b6a2b 38%, #e3c47a 55%, #7a5a22 78%, #c9a35a);
+				box-shadow:
+					0 calc(var(--u) * 24) calc(var(--u) * 50) rgb(0 0 0 / 0.55),
+					inset 0 0 0 calc(var(--u) * 2) rgb(60 40 10 / 0.6),
+					inset 0 0 0 calc(var(--u) * 7) rgb(255 230 170 / 0.25);
+				cursor: zoom-in;
+			}
+			.frame img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				box-shadow: 0 0 0 calc(var(--u) * 3) #2a1e0c;
+				user-select: none;
+			}
+
+			.cartel {
+				background: #ece6d8;
+				color: #2a2420;
+				box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 8) rgb(0 0 0 / 0.35);
+			}
+
+			.vignette {
+				background: radial-gradient(ellipse at center, transparent 50%, rgb(10 12 11 / 0.55) 100%);
+			}
+
+			/* Panneaux d'infos : carte sombre façon cartel de salle */
+			.panel {
+				position: absolute;
+				top: 50%;
+				width: min(30rem, calc(100% - 2rem));
+				max-height: calc(100svh - 8rem);
+				overflow: auto;
+				padding: 2rem 2.25rem;
+				background: rgb(22 18 20 / 0.78);
+				border: 1px solid rgb(184 155 94 / 0.3);
+				backdrop-filter: blur(10px);
+				box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+				opacity: 0;
+				visibility: hidden;
+				translate: 0 -50%;
+			}
+			.panel[data-side='left'] {
+				left: max(1rem, 6vw);
+			}
+			.panel[data-side='right'] {
+				right: max(1rem, 11vw); /* laisse la place aux repères I–V */
+			}
+			@media (max-width: 767px) {
+				.panel,
+				.panel[data-side] {
+					top: auto;
+					bottom: 1rem;
+					left: 1rem;
+					right: 1rem;
+					width: auto;
+					max-height: 58svh;
+					padding: 1.4rem 1.5rem;
+					translate: none;
+				}
+			}
+
+			.hint {
+				opacity: 0;
+				visibility: hidden;
+			}
+
+			.motion-toggle .dot {
+				width: 0.5rem;
+				height: 0.5rem;
+				border-radius: 50%;
+				background: rgb(237 230 214 / 0.35);
+				transition: background 0.3s, box-shadow 0.3s;
+			}
+			.motion-toggle[aria-pressed='true'] .dot {
+				background: var(--color-gold);
+				box-shadow: 0 0 0.6rem var(--color-gold);
+			}
+			@media (max-width: 767px) {
+				/* sur mobile, en haut à gauche pour ne pas gêner les panneaux */
+				.motion-toggle {
+					bottom: auto;
+					top: 4.6rem;
+					left: 1rem;
+				}
+			}
+
+			.chapter-dot {
+				color: rgb(237 230 214 / 0.4);
+				transition: color 0.4s;
+			}
+			.chapter-dot .label {
+				opacity: 0;
+				transform: translateX(6px);
+				transition: opacity 0.4s, transform 0.4s;
+			}
+			.chapter-dot:hover .label,
+			.chapter-dot.active .label {
+				opacity: 1;
+				transform: none;
+			}
+			.chapter-dot.active {
+				color: var(--color-gold);
+			}
+		</style>
+
+		<script>
+			import { tableaux, titreMur, introMur } from '../data/musee';
+
+			// ---------- Outils ----------
+			const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+			const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+			type View = [number, number, number]; // [centre x, centre y, largeur visible] en unités de mur
+
+			// Zoom « optimal » de van Wijk & Nuij (même formule que d3.interpolateZoom) :
+			// on recule naturellement pour voir le mur, puis on replonge dans la toile suivante.
+			// RHO plus grand = on recule davantage entre deux toiles.
+			const RHO = 1.7;
+			function zoomPath(p0: View, p1: View) {
+				const [ux0, uy0, w0] = p0;
+				const [ux1, uy1, w1] = p1;
+				const dx = ux1 - ux0;
+				const dy = uy1 - uy0;
+				const d2 = dx * dx + dy * dy;
+				const rho2 = RHO * RHO;
+				const rho4 = rho2 * rho2;
+				if (d2 < 1e-6) {
+					const S = Math.log(w1 / w0) / RHO;
+					return (t: number): View => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(RHO * t * S)];
+				}
+				const d1 = Math.sqrt(d2);
+				const b0 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1);
+				const b1 = (w1 * w1 - w0 * w0 - rho4 * d2) / (2 * w1 * rho2 * d1);
+				const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0);
+				const r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+				const S = (r1 - r0) / RHO;
+				return (t: number): View => {
+					const s = t * S;
+					const c0 = Math.cosh(r0);
+					const k = (w0 / (rho2 * d1)) * (c0 * Math.tanh(RHO * s + r0) - Math.sinh(r0));
+					return [ux0 + k * dx, uy0 + k * dy, (w0 * c0) / Math.cosh(RHO * s + r0)];
+				};
+			}
+
+			// ---------- DOM ----------
+			const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as unknown as T;
+			const stage = $('.stage');
+			const world = $('.world');
+			const veil = $('.veil');
+			const steps = [...document.querySelectorAll<HTMLElement>('.step')];
+			const fades = [...document.querySelectorAll<HTMLElement>('.panel, .hint')].map((el) => ({
+				el,
+				step: Number(el.dataset.step),
+			}));
+			const dots = [...document.querySelectorAll<HTMLElement>('.chapter-dot')];
+
+			// ---------- Mouvement : complet ou réduit ----------
+			// Par défaut on suit « réduire les animations » du système (Windows : Effets d'animation).
+			// Le bouton en bas à gauche permet de choisir, et le choix est mémorisé.
+			const motionBtn = $<HTMLButtonElement>('.motion-toggle');
+			const systemReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			function savedMotion(): string | null {
+				const q = new URLSearchParams(location.search).get('motion');
+				if (q === 'on' || q === 'off') return q;
+				try {
+					return localStorage.getItem('musee-motion');
+				} catch {
+					return null;
+				}
+			}
+			let reduce = savedMotion() ? savedMotion() === 'off' : systemReduce;
+			function syncMotionBtn() {
+				motionBtn.setAttribute('aria-pressed', String(!reduce));
+				motionBtn.querySelector('.state')!.textContent = reduce ? 'réduit' : 'activé';
+			}
+			syncMotionBtn();
+			motionBtn.addEventListener('click', () => {
+				reduce = !reduce;
+				try {
+					localStorage.setItem('musee-motion', reduce ? 'off' : 'on');
+				} catch {}
+				syncMotionBtn();
+				current = target;
+				render(current);
+			});
+
+			// ---------- Vues ----------
+			let vw = 0;
+			let vh = 0;
+			let views: View[] = [];
+			let paths: ((t: number) => View)[] = [];
+
+			// Vue d'ensemble : tout l'accrochage (sur mobile on resserre sur le centre du mur)
+			function overview(): View {
+				const a = vw / vh;
+				const xs = tableaux.flatMap((t) => [t.x - 40, t.x + t.w + 170]).concat([introMur.x - 40, titreMur.x - 700, titreMur.x + 700]);
+				const ys = tableaux.flatMap((t) => [t.y - 90, t.y + t.h + 40]).concat([titreMur.y - 140]);
+				const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+				const bw = maxX - minX;
+				const bh = maxY - minY;
+				if (a < 1) {
+					// portrait : on cadre le titre et le Voyageur, au centre du mur
+					return [titreMur.x, (minY + maxY) / 2 + 40, Math.max(bw * 0.5, bh * a) * 1.05];
+				}
+				return [(minX + maxX) / 2, (minY + maxY) / 2 + 20, Math.max(bw, bh * a) * 1.06];
+			}
+
+			// Dans la toile : elle couvre l'écran, calée sur son point d'intérêt
+			function inside(t: (typeof tableaux)[number]): View {
+				const a = vw / vh;
+				const k = 0.985; // un poil à l'intérieur pour que le cadre sorte de l'écran
+				let w: number;
+				let cx = t.x + t.fx * t.w;
+				let cy = t.y + t.fy * t.h;
+				if (t.w / t.h < a) {
+					w = t.w * k;
+					const visH = w / a;
+					cy = clamp(cy, t.y + visH / 2, t.y + t.h - visH / 2);
+					cx = t.x + t.w / 2;
+				} else {
+					const visH = t.h * k;
+					w = visH * a;
+					cx = clamp(cx, t.x + w / 2, t.x + t.w - w / 2);
+					cy = t.y + t.h / 2;
+				}
+				return [cx, cy, w];
+			}
+
+			function measure() {
+				vw = stage.clientWidth;
+				vh = stage.clientHeight;
+				const ov = overview();
+				views = [ov, ...tableaux.map(inside), ov];
+				paths = views.slice(0, -1).map((v, i) => zoomPath(v, views[i + 1]));
+			}
+
+			// ---------- Rendu ----------
+			function camera(p: number): View {
+				if (reduce) return views[Math.round(p)];
+				const i = clamp(Math.floor(p), 0, paths.length - 1);
+				return paths[i](ease(clamp(p - i, 0, 1)));
+			}
+
+			function render(p: number) {
+				const [cx, cy, w] = camera(p);
+				const s = vw / w;
+				world.style.setProperty('--u', `${s}px`);
+				world.style.transform = `translate3d(${vw / 2 - cx * s}px, ${vh / 2 - cy * s}px, 0)`;
+
+				// en mode « animations réduites » : simple fondu au noir entre deux étapes
+				veil.style.opacity = reduce ? String(Math.sin(Math.PI * (p - Math.floor(p)))) : '0';
+
+				for (const { el, step } of fades) {
+					const o = ease(clamp(1 - Math.abs(p - step) * 3.2, 0, 1));
+					el.style.opacity = String(o);
+					el.style.visibility = o > 0.02 ? 'visible' : 'hidden';
+					el.style.filter = o < 1 ? `blur(${(1 - o) * 6}px)` : '';
+				}
+				const active = Math.round(p);
+				dots.forEach((d) => d.classList.toggle('active', Number(d.dataset.index) === active));
+			}
+
+			// ---------- Scroll lissé ----------
+			let target = 0;
+			let current = 0;
+			let running = false;
+
+			const stepSize = () => steps[1].offsetTop || vh;
+			const readScroll = () => (target = clamp(window.scrollY / stepSize(), 0, steps.length - 1));
+
+			function loop() {
+				current += (target - current) * (reduce ? 1 : 0.075);
+				if (Math.abs(target - current) < 0.0005) current = target;
+				render(current);
+				if (current !== target) requestAnimationFrame(loop);
+				else running = false;
+			}
+			function kick() {
+				readScroll();
+				if (!running) {
+					running = true;
+					requestAnimationFrame(loop);
+				}
+			}
+
+			// ---------- Un cran de molette = une étape ----------
+			let lastStep = 0;
+			let lastWheel = 0;
+			function goTo(n: number) {
+				n = clamp(n, 0, steps.length - 1);
+				window.scrollTo({ top: n * stepSize(), behavior: 'smooth' });
+			}
+			const currentIndex = () => Math.round(window.scrollY / stepSize());
+
+			window.addEventListener(
+				'wheel',
+				(e) => {
+					if (e.ctrlKey) return; // laisse le zoom navigateur tranquille
+					const panel = (e.target as HTMLElement).closest('.panel') as HTMLElement | null;
+					if (panel && panel.scrollHeight > panel.clientHeight) return; // panneau qui défile
+					e.preventDefault();
+					const now = performance.now();
+					const gap = now - lastWheel;
+					lastWheel = now;
+					if (Math.abs(e.deltaY) < 2) return;
+					// ignore l'inertie du pavé tactile et les crans trop rapprochés
+					if (now - lastStep < 900 || gap < 120) return;
+					lastStep = now;
+					goTo(currentIndex() + Math.sign(e.deltaY));
+				},
+				{ passive: false },
+			);
+
+			window.addEventListener('keydown', (e) => {
+				if ((e.target as HTMLElement).closest('input, textarea')) return;
+				const next = ['ArrowDown', 'PageDown', ' '].includes(e.key);
+				const prev = ['ArrowUp', 'PageUp'].includes(e.key);
+				if (!next && !prev) return;
+				e.preventDefault();
+				goTo(currentIndex() + (next ? 1 : -1));
+			});
+
+			// ---------- Démarrage ----------
+			measure();
+			readScroll();
+			current = target;
+			render(current);
+
+			window.addEventListener('scroll', kick, { passive: true });
+			new ResizeObserver(() => {
+				measure();
+				readScroll();
+				current = target;
+				render(current);
+			}).observe(stage);
+			window.addEventListener('load', kick);
+
+			// Débogage : window.__musee.show(2.5) affiche directement un instant de la visite
+			(window as any).__musee = { show: (p: number) => { target = current = p; render(p); } };
+		</script>
+	</body>
+</html>

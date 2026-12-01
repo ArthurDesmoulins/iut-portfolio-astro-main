@@ -1,0 +1,28 @@
+---
+// Pilule de navigation sombre, fixe en haut de page.
+// `links` permet à une page de remplacer les liens (ex. ancres du mur de musée).
+interface Props {
+	links?: { href: string; label: string; active?: boolean }[];
+}
+
+const path = Astro.url.pathname;
+
+const links = Astro.props.links ?? [
+	{ href: '/', label: 'Accueil', active: path === '/' },
+	{ href: '/projets', label: 'Projets', active: path.startsWith('/projets') },
+	// la section Contact vit sur le mur d'entrée (ou en bas des pages /classique)
+	{ href: path === '/' || path.startsWith('/classique') ? '#contact' : '/#contact', label: 'Contact', active: false },
+];
+---
+
+<header class="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+	<nav
+		class="flex h-11 w-full max-w-xl items-center justify-center gap-8 rounded-full bg-night/85 px-6 font-display text-[0.95rem] tracking-[0.18em] text-cream shadow-[0_8px_30px_rgb(0_0_0/0.25)] backdrop-blur-md sm:gap-14"
+	>
+		{links.map((l) => (
+			<a href={l.href} class:list={['link pb-0.5', { 'text-gold': l.active }]} aria-current={l.active ? 'page' : undefined}>
+				{l.label}
+			</a>
+		))}
+	</nav>
+</header>

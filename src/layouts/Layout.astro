@@ -1,0 +1,73 @@
+---
+// Layout commun : <head>, navigation, fond en tableaux, contact et pied de page.
+// Slots transmis au fond : hero, main (optionnel), default (bande sombre), figure.
+import '../styles/global.css';
+import Background from '../components/Background.astro';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = 'Portfolio — Étudiant en BUT MMI' } = Astro.props;
+---
+
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
+	</head>
+	<body class="min-h-screen text-ink antialiased">
+		<Nav />
+
+		<Background showMain={Astro.slots.has('main')}>
+			<Fragment slot="hero"><slot name="hero" /></Fragment>
+			<Fragment slot="main"><slot name="main" /></Fragment>
+			<Fragment slot="figure"><slot name="figure" /></Fragment>
+
+			<main><slot /></main>
+
+			<Fragment slot="bottom">
+				<section id="contact" class="mx-auto max-w-3xl scroll-mt-24 px-6 pt-16 pb-10 text-center text-cream sm:pt-24">
+					<p class="chapter mx-auto text-gold">Contact</p>
+					<h2 class="mt-6 font-display text-4xl leading-tight sm:text-6xl">Écrire au voyageur</h2>
+					<p class="mx-auto mt-5 max-w-xl text-lg text-cream/75 italic">
+						Un projet, un stage, une alternance ou simplement une question : ma porte reste ouverte, comme
+						celle de l’abbaye.
+					</p>
+					<a
+						href="mailto:prenom.nom@exemple.fr"
+						class="mt-10 inline-block rounded-full border border-gold/70 px-8 py-3 font-display tracking-[0.2em] text-cream transition-colors hover:bg-gold hover:text-night"
+					>
+						prenom.nom@exemple.fr
+					</a>
+					<ul class="mt-8 flex justify-center gap-8 font-display text-sm tracking-[0.2em] text-cream/70">
+						<li><a class="link hover:text-cream" href="#">LinkedIn</a></li>
+						<li><a class="link hover:text-cream" href="#">GitHub</a></li>
+						<li><a class="link hover:text-cream" href="#">Behance</a></li>
+					</ul>
+				</section>
+			</Fragment>
+
+			<Fragment slot="footer">
+				<footer
+					class="flex w-full flex-col items-center justify-between gap-2 px-6 pb-6 font-display text-xs tracking-[0.2em] text-cream/60 sm:flex-row sm:px-10"
+				>
+					<span>© {new Date().getFullYear()} Prénom Nom</span>
+					<span class="normal-case italic">Fonds : Caspar David Friedrich, 1810 – 1818</span>
+				</footer>
+			</Fragment>
+		</Background>
+	</body>
+</html>

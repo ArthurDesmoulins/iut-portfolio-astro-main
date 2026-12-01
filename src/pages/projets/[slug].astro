@@ -1,0 +1,63 @@
+---
+// Page d'un projet : l'œuvre seule sur son pan de mur, avec sa notice de salle.
+import MuseumLayout from '../../layouts/MuseumLayout.astro';
+import projects from '../../database/projects.json';
+
+// Le template étant dans pages/projets/[slug].astro , il faut communiquer à astro toutes les pages qui peuvent exister.
+// On génère une page par projet, à partir de son "slug" (ex : /projets/projet-1).
+export function getStaticPaths() {
+	return projects.map((project, index) => ({
+		params: { slug: project.slug },
+		// project sera transmis dans les props de la page
+		props: { project, index },
+	}));
+}
+
+// ici on récupère les props transmises (en l'occurence, project)
+const { project, index } = Astro.props;
+const numero = String(index + 1).padStart(2, '0');
+const prev = projects[(index - 1 + projects.length) % projects.length];
+const next = projects[(index + 1) % projects.length];
+---
+
+<MuseumLayout title={`${project.name} — Portfolio`} description={project.description}>
+	<div class="mx-auto max-w-6xl px-6 sm:px-10">
+		<a href="/projets" class="link font-display text-sm tracking-[0.2em] text-cream/70 hover:text-cream">← Retour à la salle</a>
+
+		<div class="mt-14 grid items-end gap-14 lg:grid-cols-[1.7fr_1fr] lg:gap-16">
+			<!-- L'œuvre -->
+			<figure class="artwork">
+				<span class="picture-lamp" aria-hidden="true"></span>
+				<span class="gold-frame">
+					<img src={project.image} alt={project.name} class="aspect-[3/2] object-cover" />
+				</span>
+			</figure>
+
+			<!-- La notice, comme un grand cartel de salle -->
+			<aside class="cartel-label p-7 sm:p-8">
+				<p class="num text-sm">N° {numero}</p>
+				<h1 class="mt-2 font-display text-4xl leading-tight sm:text-5xl">{project.name}</h1>
+				<p class="mt-4 text-lg leading-relaxed">{project.description}</p>
+
+				<div class="mt-6 border-t border-[#2a2420]/20 pt-4">
+					<p class="num text-xs">Techniques</p>
+					<ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-display tracking-[0.1em]">
+						{project.technologies.map((techno) => <li>{techno}</li>)}
+					</ul>
+				</div>
+			</aside>
+		</div>
+
+		<!-- Œuvres voisines -->
+		<nav class="mt-24 grid gap-6 border-t border-cream/15 pt-8 sm:grid-cols-2" aria-label="Autres projets">
+			<a href={`/projets/${prev.slug}`} class="group">
+				<span class="block font-display text-xs tracking-[0.2em] text-cream/50">← Œuvre précédente</span>
+				<span class="mt-1 block font-display text-2xl transition-colors group-hover:text-gold sm:text-3xl">{prev.name}</span>
+			</a>
+			<a href={`/projets/${next.slug}`} class="group sm:text-right">
+				<span class="block font-display text-xs tracking-[0.2em] text-cream/50">Œuvre suivante →</span>
+				<span class="mt-1 block font-display text-2xl transition-colors group-hover:text-gold sm:text-3xl">{next.name}</span>
+			</a>
+		</nav>
+	</div>
+</MuseumLayout>

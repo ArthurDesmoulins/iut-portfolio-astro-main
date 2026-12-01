@@ -1,0 +1,39 @@
+---
+// Carte projet présentée comme une toile accrochée : cadre doré fin + cartel de musée.
+interface Props {
+	project: {
+		slug: string;
+		name: string;
+		description: string;
+		image: string;
+		technologies: string[];
+	};
+	index: number;
+}
+
+const { project, index } = Astro.props;
+const numero = String(index + 1).padStart(2, '0');
+---
+
+<a href={`/projets/${project.slug}`} class="group block text-cream">
+	<div class="border border-gold/40 p-2 transition-colors duration-500 group-hover:border-gold">
+		<div class="overflow-hidden">
+			<img
+				src={project.image}
+				alt={project.name}
+				loading="lazy"
+				class="aspect-[4/5] w-full object-cover sepia-[.35] saturate-[.8] transition duration-700 group-hover:scale-[1.03] group-hover:sepia-0 group-hover:saturate-100"
+			/>
+		</div>
+	</div>
+
+	<div class="mt-5 flex items-baseline gap-4">
+		<span class="font-display text-sm tracking-[0.2em] text-gold">N° {numero}</span>
+		<span class="h-px flex-1 bg-cream/15"></span>
+	</div>
+	<h3 class="mt-2 font-display text-2xl leading-tight">{project.name}</h3>
+	<p class="mt-1 text-cream/65 italic">{project.description}</p>
+	<p class="mt-3 font-display text-xs tracking-[0.2em] text-cream/45">
+		{project.technologies.join(' · ')}
+	</p>
+</a>

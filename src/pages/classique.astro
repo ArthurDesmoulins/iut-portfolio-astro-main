@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import projects from '../database/projects.json';
+
+const skills = [
+	{ title: 'Design', items: ['Direction artistique', 'UI / UX', 'Identité visuelle'] },
+	{ title: 'Développement', items: ['HTML · CSS · JS', 'Astro · React', 'PHP · MySQL'] },
+	{ title: 'Image', items: ['Motion design', 'Photographie', 'Illustration'] },
+];
+---
+
+<Layout title="Portfolio — Prénom Nom">
+	<!-- I. Le ciel : titre -->
+	<div slot="hero" class="flex flex-1 flex-col px-6 sm:px-[5.8vw]">
+		<div class="pt-[max(9rem,30vw)] sm:pt-[max(9rem,24vw)]">
+			<h1 class="font-display text-[clamp(3.5rem,6.2vw,7rem)] leading-none font-medium text-ink">Portfolio</h1>
+			<p class="mt-3 text-[clamp(1rem,1.25vw,1.35rem)] text-ink/75 italic">
+				Prénom Nom — étudiant en BUT MMI
+			</p>
+		</div>
+
+		<a
+			href="#a-propos"
+			class="mt-auto mb-10 flex items-center gap-3 self-start font-display text-xs tracking-[0.3em] text-ink/60 transition-colors hover:text-ink"
+		>
+			<span class="block h-10 w-px bg-ink/40"></span>
+			Descendre
+		</a>
+	</div>
+
+	<!-- II. Au-dessus des nuages : à propos -->
+	<div slot="main" id="a-propos" class="mx-auto grid max-w-6xl scroll-mt-20 gap-10 px-6 pt-12 pb-10 sm:px-10 md:grid-cols-[1fr_1.3fr] md:gap-16 md:pt-[6vw]">
+		<div>
+			<p class="chapter text-ink/60">I. — À propos</p>
+			<h2 class="mt-6 font-display text-4xl leading-[1.05] text-ink sm:text-5xl lg:text-6xl">
+				Contempler<br />avant de créer
+			</h2>
+		</div>
+
+		<div class="text-ink/85">
+			<p class="text-xl leading-relaxed first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-6xl first-letter:leading-[0.85] first-letter:text-ink">
+				Étudiant en BUT Métiers du Multimédia et de l’Internet, je conçois des interfaces et des images
+				qui prennent le temps de regarder. Entre design et code, je cherche ce point d’équilibre où la
+				technique s’efface derrière ce que l’on ressent.
+			</p>
+
+			<dl class="mt-10 grid grid-cols-1 gap-8 border-t border-ink/20 pt-8 sm:grid-cols-3">
+				{skills.map((s) => (
+					<div>
+						<dt class="font-display text-lg tracking-[0.12em] text-ink">{s.title}</dt>
+						{s.items.map((i) => <dd class="mt-1 text-base text-ink/70 italic">{i}</dd>)}
+					</div>
+				))}
+			</dl>
+		</div>
+	</div>
+
+	<!-- Cartel du tableau, en bas à gauche de la toile -->
+	<p slot="figure" class="mb-[4vw] ml-6 max-w-[16rem] border-l border-cream/40 pl-3 text-sm leading-snug text-cream/70 italic sm:ml-[5.8vw]">
+		Le Voyageur contemplant une mer de nuages<br />
+		<span class="not-italic font-display text-xs tracking-[0.2em]">C. D. Friedrich, 1818</span>
+	</p>
+
+	<!-- III. La nuit : projets -->
+	<section class="mx-auto max-w-6xl px-6 pt-12 pb-24 text-cream sm:px-10 sm:pt-16">
+		<div class="flex flex-wrap items-end justify-between gap-6">
+			<div>
+				<p class="chapter text-gold">II. — Projets</p>
+				<h2 class="mt-6 font-display text-4xl leading-tight sm:text-6xl">Œuvres choisies</h2>
+			</div>
+			<a href="/projets" class="link pb-1 font-display text-sm tracking-[0.2em] text-cream/80 hover:text-cream">
+				Voir toute la galerie →
+			</a>
+		</div>
+
+		<ul class="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+			{projects.map((project, i) => (
+				<li class:list={{ 'lg:mt-16': i % 3 === 1 }}>
+					<ProjectCard project={project} index={i} />
+				</li>
+			))}
+		</ul>
+	</section>
+</Layout>
